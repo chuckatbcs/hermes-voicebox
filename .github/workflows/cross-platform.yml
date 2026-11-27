@@ -13,6 +13,8 @@ on:
 jobs:
   test:
     name: Windows / py${{ matrix.python }}
+    # Public repo: never run fork PR code on the self-hosted PCGamer runner.
+    if: github.event_name != 'pull_request'
     runs-on: [self-hosted, local-windows]
     strategy:
       fail-fast: false
@@ -64,6 +66,8 @@ jobs:
   line-endings:
     name: line-ending hygiene
     continue-on-error: true
+    # Public repo: never run fork PR code on the self-hosted PCGamer runner.
+    if: github.event_name != 'pull_request'
     runs-on: [self-hosted, local-windows]
     steps:
       - uses: actions/checkout@v4
