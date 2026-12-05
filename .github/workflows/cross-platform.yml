@@ -10,12 +10,18 @@ on:
   pull_request:
   workflow_dispatch:
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test:
     name: Windows / py${{ matrix.python }}
-    # Public repo: never run fork PR code on the self-hosted PCGamer runner.
-    if: github.event_name != 'pull_request'
-    runs-on: [self-hosted, local-windows]
+    # Public repo: GitHub-hosted Windows runners. Fork PRs are isolated
+    # on hosted machines, so this job now also runs on pull_request.
+    # This workflow does not use repository secrets.
+    runs-on: windows-latest
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
@@ -66,9 +72,9 @@ jobs:
   line-endings:
     name: line-ending hygiene
     continue-on-error: true
-    # Public repo: never run fork PR code on the self-hosted PCGamer runner.
-    if: github.event_name != 'pull_request'
-    runs-on: [self-hosted, local-windows]
+    # Public repo: GitHub-hosted Windows runners. Same pull_request policy as `test`.
+    runs-on: windows-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
 
